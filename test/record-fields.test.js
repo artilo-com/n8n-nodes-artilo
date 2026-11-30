@@ -34,3 +34,21 @@ test('maps writable fields by their stable key, with dropdowns for choices', () 
 	assert.deepEqual(fields[4].options, [{ name: 'Dana', value: 'user-1' }]);
 	assert.ok(fields.every((field) => field.display && !field.canBeUsedToMatch));
 });
+
+test('labels a currency field as taking cents', () => {
+	const [price, budget] = toMappingFields([
+		{
+			key: 'custom_5',
+			label: 'Price',
+			type: 'number',
+			required: false,
+			readOnly: false,
+			minorUnits: true,
+		},
+		{ key: 'custom_1', label: 'Budget', type: 'number', required: false, readOnly: false },
+	]);
+
+	assert.equal(price.displayName, 'Price (in Cents)');
+	assert.equal(price.type, 'number');
+	assert.equal(budget.displayName, 'Budget');
+});

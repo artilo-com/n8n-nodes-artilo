@@ -9,7 +9,7 @@ import type {
 	ResourceMapperFields,
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
-import { CREDENTIAL_NAME } from '../shared/constants';
+import { CREDENTIAL_NAME, NO_CREDENTIAL_FIELDS_NOTICE } from '../shared/constants';
 import { withDecimalTotal } from '../shared/money';
 import { type ProductChoice, productLabel, toProductLines } from '../shared/product-lines';
 import { type ArtiloField, toMappingFields } from '../shared/record-fields';
@@ -39,6 +39,9 @@ async function loadFields(
 	this: ILoadOptionsFunctions,
 	action: 'create' | 'update',
 ): Promise<ResourceMapperFields> {
+	if (!this.getNode().credentials?.[CREDENTIAL_NAME]) {
+		return { fields: [], emptyFieldsNotice: NO_CREDENTIAL_FIELDS_NOTICE };
+	}
 	const resource = String(this.getNodeParameter('resource', 'lead'));
 	const { path } = RESOURCES[isArtiloResource(resource) ? resource : 'lead'];
 	const response = await artiloRequest.call(this, {
